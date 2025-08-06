@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Client Dashboard</title>
+</head>
+<body>
+  <h1>Client Dashboard</h1>
+  <div class="card" id="dashboard">Loading...</div>
+
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+    
+    const supabaseUrl = 'https://supabase.com/dashboard/project/wbwwnfqlbhgmjbqzhkvn/settings/general';
+    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indid3duZnFsYmhnbWpicXpoa3ZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQzODE4NjIsImV4cCI6MjA2OTk1Nzg2Mn0.MRoNPTR73q9J33qBibZSvudaNRzDtsQXfqb1yyE6-ek';
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    async function loadClientData() {
+      const targetClient = 'Smile Dental'; 
+
+      const { data, error } = await supabase
+        .from('clients')
+        .select('*')
+        .eq('client_name', targetClient)
+        .single();
+
+      if (error || !data) {
+        document.getElementById('dashboard').innerHTML =
+          `<p style="color:red;">❌ Error: ${error?.message || 'Client not found'}</p>`;
+        return;
+      }
+
+      function yesNo(val) {
+        return val ? '✅ Yes' : '❌ No';
+      }
+
+      document.getElementById('dashboard').innerHTML = `
+        <p><strong>Welcome:</strong> ${data.client_name}</p>
+        <p><strong>Plan:</strong> ${data.plan}</p>
+        <p><strong>Status:</strong> ${data.account_status}</p>
+        <p><strong>Sales Agent:</strong> ${data.sales_agent}</p>
+        <p><strong>Agent Email:</strong> ${data.sales_agent_email || '—'}</p>
+        <p><strong>Calls Today:</strong> ${data.calls_today}</p>
+        <p><strong>Last Activity:</strong> ${new Date(data.last_activity).toLocaleString()}</p>
+        <p><strong>Languages:</strong> ${data.language_mix}</p>
+        <hr>
+        <p><strong>Premium Care:</strong> ${yesNo(data.premium_care_package)}</p>
+        <p><strong>Review Bot:</strong> ${yesNo(data.has_review_bot)}</p>
+        <p><strong>SMS Follow-Up:</strong> ${yesNo(data.send_phone_followup)}</p>
+        <p><strong>Custom Voice:</strong> ${yesNo(data.custom_voice_enabled)}</p>
+        <p><strong>Trial:</strong> ${yesNo(data.is_on_trial)}</p>
+        <p><strong>Show Stats:</strong> ${yesNo(data.show_appointment_stats)}</p>
+        <p><strong>Auto Block Spam:</strong> ${yesNo(data.auto_block_spam_calls)}</p>
+        <p><strong>Vonage Number:</strong> ${yesNo(data.uses_vonage_number)}</p>
+      `;
+    }
+
+    loadClientData();
+  </script>
+</body>
+</html>
+
